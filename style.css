@@ -24,6 +24,10 @@ canvas {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 15px;
+    border-radius: 10px;
+    color: white;
 }
 
 button {
@@ -46,3 +50,12 @@ button:disabled {
     cursor: not-allowed;
 }
 
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.slider {
+    width: 150px;
+}

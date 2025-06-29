@@ -11,6 +11,16 @@
     <div id="ui-overlay">
         <button id="spawn-btn">Spawn Cylinders</button>
         <button id="clear-btn" style="display: none;">Clear Scene</button>
+        <div class="slider-container">
+            <label for="height-slider">Height</label>
+            <input type="range" min="0.5" max="5" value="1" step="0.1" class="slider" id="height-slider">
+            <span id="height-value">1.0</span>
+        </div>
+        <div class="slider-container">
+            <label for="spacing-slider">Spacing</label>
+            <input type="range" min="0.5" max="3" value="1" step="0.1" class="slider" id="spacing-slider">
+            <span id="spacing-value">1.0</span>
+        </div>
     </div>
     <script type="importmap">
         {
@@ -24,4 +34,3 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
