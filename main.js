@@ -6,10 +6,6 @@ let cylinderGroup = null;
 
 const spawnBtn = document.getElementById('spawn-btn');
 const clearBtn = document.getElementById('clear-btn');
-const heightSlider = document.getElementById('height-slider');
-const heightValue = document.getElementById('height-value');
-const spacingSlider = document.getElementById('spacing-slider');
-const spacingValue = document.getElementById('spacing-value');
 
 function init() {
     // Scene setup
@@ -58,28 +54,15 @@ function init() {
     spawnBtn.addEventListener('click', spawnCylinders);
     clearBtn.addEventListener('click', clearScene);
 
-    heightSlider.addEventListener('input', (event) => {
-        heightValue.textContent = parseFloat(event.target.value).toFixed(1);
-        if (cylinderGroup) {
-            spawnCylinders();
-        }
-    });
-    spacingSlider.addEventListener('input', (event) => {
-        spacingValue.textContent = parseFloat(event.target.value).toFixed(1);
-        if (cylinderGroup) {
-            spawnCylinders();
-        }
-    });
-
     animate();
 }
 
 function createCylindersObject() {
     const numCylinders = 8;
     const numSides = 5;
-    const height = parseFloat(heightSlider.value);
+    const height = 1;
     const radius = 0.3;
-    const spacing = parseFloat(spacingSlider.value);
+    const spacing = 1.0;
 
     const geometries = [];
 
@@ -119,9 +102,7 @@ function createCylindersObject() {
         transparent: true, // For the transparent parts of the texture
         metalness: 0.1,
         roughness: 0.2,
-        flatShading: false, // Ensure smooth shading is used
-        side: THREE.DoubleSide,
-        alphaTest: 0.1
+        flatShading: false // Ensure smooth shading is used
     });
     
     const mesh = new THREE.Mesh(mergedGeometry, material);
