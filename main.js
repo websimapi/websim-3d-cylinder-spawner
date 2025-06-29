@@ -94,8 +94,12 @@ function createCylindersObject() {
     const mergedGeometry = BufferGeometryUtils.mergeGeometries(geometries, true);
     if (!mergedGeometry) return null;
 
+    const textureLoader = new THREE.TextureLoader();
+    const lineTexture = textureLoader.load('line_texture.png');
+
     const material = new THREE.MeshStandardMaterial({
-        color: 0x0077ff,
+        map: lineTexture,
+        transparent: true, // For the transparent parts of the texture
         metalness: 0.1,
         roughness: 0.2,
         flatShading: false // Ensure smooth shading is used
