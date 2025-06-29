@@ -1,10 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { BufferGeometryUtils } from 'three/addons/utils/BufferGeometryUtils.js';
 
 let scene, camera, renderer, controls;
 let cylinderGroup = null;
-let lineTexture;
 
 const spawnBtn = document.getElementById('spawn-btn');
 const clearBtn = document.getElementById('clear-btn');
@@ -25,14 +23,6 @@ function init() {
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.shadowMap.enabled = true;
     container.appendChild(renderer.domElement);
-
-    // Texture Loader
-    const textureLoader = new THREE.TextureLoader();
-    lineTexture = textureLoader.load('line_texture.png', () => {
-        spawnBtn.disabled = false; // Enable button once texture is loaded
-    });
-    lineTexture.wrapS = THREE.RepeatWrapping;
-    lineTexture.wrapT = THREE.RepeatWrapping;
 
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
@@ -105,11 +95,10 @@ function createCylindersObject() {
     if (!mergedGeometry) return null;
 
     const material = new THREE.MeshStandardMaterial({
-        map: lineTexture,
-        transparent: true, // Required for the texture's alpha channel to work
+        color: 0x0077ff,
         metalness: 0.1,
         roughness: 0.2,
-        flatShading: false
+        flatShading: false // Ensure smooth shading is used
     });
     
     const mesh = new THREE.Mesh(mergedGeometry, material);
@@ -118,6 +107,16 @@ function createCylindersObject() {
     
     return mesh;
 }
+
+// Import BufferGeometryUtils dynamically as it's not in the core module
+let BufferGeometryUtils;
+import('three/addons/utils/BufferGeometryUtils.js').then(module => {
+    BufferGeometryUtils = module;
+    spawnBtn.disabled = false; // Enable button after dependency is loaded
+}).catch(error => {
+    console.error("Could not load BufferGeometryUtils", error);
+});
+
 
 function spawnCylinders() {
     if (cylinderGroup) {
