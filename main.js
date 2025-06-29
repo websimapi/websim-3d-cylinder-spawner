@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 let scene, camera, renderer, controls;
 let cylinderGroup = null;
+let lineTexture = null;
+let bufferGeometryUtilsReady = false;
 
 const spawnBtn = document.getElementById('spawn-btn');
 const clearBtn = document.getElementById('clear-btn');
@@ -23,6 +25,20 @@ function init() {
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.shadowMap.enabled = true;
     container.appendChild(renderer.domElement);
+
+    // Texture Loading
+    const textureLoader = new THREE.TextureLoader();
+    textureLoader.load(
+        'line-texture.png',
+        (texture) => {
+            lineTexture = texture;
+            checkDependenciesAndEnableButton();
+        },
+        undefined,
+        (err) => {
+            console.error('An error occurred loading the texture.', err);
+        }
+    );
 
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
@@ -94,12 +110,10 @@ function createCylindersObject() {
     const mergedGeometry = BufferGeometryUtils.mergeGeometries(geometries, true);
     if (!mergedGeometry) return null;
 
-    const textureLoader = new THREE.TextureLoader();
-    const lineTexture = textureLoader.load('line_texture.png');
-
     const material = new THREE.MeshStandardMaterial({
+        color: 0xffffff, // Use white to not tint the texture
         map: lineTexture,
-        transparent: true, // For the transparent parts of the texture
+        transparent: true,
         metalness: 0.1,
         roughness: 0.2,
         flatShading: false // Ensure smooth shading is used
@@ -116,19 +130,25 @@ function createCylindersObject() {
 let BufferGeometryUtils;
 import('three/addons/utils/BufferGeometryUtils.js').then(module => {
     BufferGeometryUtils = module;
-    spawnBtn.disabled = false; // Enable button after dependency is loaded
+    bufferGeometryUtilsReady = true;
+    checkDependenciesAndEnableButton();
 }).catch(error => {
     console.error("Could not load BufferGeometryUtils", error);
 });
 
+function checkDependenciesAndEnableButton() {
+    if (bufferGeometryUtilsReady && lineTexture) {
+        spawnBtn.disabled = false;
+    }
+}
 
 function spawnCylinders() {
     if (cylinderGroup) {
         clearScene();
     }
     
-    if (!BufferGeometryUtils) {
-        console.error("BufferGeometryUtils not loaded yet.");
+    if (!BufferGeometryUtils || !lineTexture) {
+        console.error("Assets not loaded yet.");
         return;
     }
 
