@@ -91,7 +91,7 @@ function createCylindersObject() {
     
     if (geometries.length === 0) return null;
 
-    const mergedGeometry = THREE.BufferGeometryUtils.mergeGeometries(geometries, true);
+    const mergedGeometry = BufferGeometryUtils.mergeGeometries(geometries, true);
     if (!mergedGeometry) return null;
 
     const material = new THREE.MeshStandardMaterial({
@@ -163,4 +163,3 @@ function animate() {
 spawnBtn.disabled = true;
 
 init();
-
