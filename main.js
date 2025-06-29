@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { BufferGeometryUtils } from 'three/addons/utils/BufferGeometryUtils.js';
 
 let scene, camera, renderer, controls;
 let cylinderGroup = null;
-let lineTexture = null;
-let bufferGeometryUtilsReady = false;
+let lineTexture;
 
 const spawnBtn = document.getElementById('spawn-btn');
 const clearBtn = document.getElementById('clear-btn');
@@ -26,19 +26,13 @@ function init() {
     renderer.shadowMap.enabled = true;
     container.appendChild(renderer.domElement);
 
-    // Texture Loading
+    // Texture Loader
     const textureLoader = new THREE.TextureLoader();
-    textureLoader.load(
-        'line-texture.png',
-        (texture) => {
-            lineTexture = texture;
-            checkDependenciesAndEnableButton();
-        },
-        undefined,
-        (err) => {
-            console.error('An error occurred loading the texture.', err);
-        }
-    );
+    lineTexture = textureLoader.load('line_texture.png', () => {
+        spawnBtn.disabled = false; // Enable button once texture is loaded
+    });
+    lineTexture.wrapS = THREE.RepeatWrapping;
+    lineTexture.wrapT = THREE.RepeatWrapping;
 
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
@@ -111,12 +105,11 @@ function createCylindersObject() {
     if (!mergedGeometry) return null;
 
     const material = new THREE.MeshStandardMaterial({
-        color: 0xffffff, // Use white to not tint the texture
         map: lineTexture,
-        transparent: true,
+        transparent: true, // Required for the texture's alpha channel to work
         metalness: 0.1,
         roughness: 0.2,
-        flatShading: false // Ensure smooth shading is used
+        flatShading: false
     });
     
     const mesh = new THREE.Mesh(mergedGeometry, material);
@@ -126,29 +119,13 @@ function createCylindersObject() {
     return mesh;
 }
 
-// Import BufferGeometryUtils dynamically as it's not in the core module
-let BufferGeometryUtils;
-import('three/addons/utils/BufferGeometryUtils.js').then(module => {
-    BufferGeometryUtils = module;
-    bufferGeometryUtilsReady = true;
-    checkDependenciesAndEnableButton();
-}).catch(error => {
-    console.error("Could not load BufferGeometryUtils", error);
-});
-
-function checkDependenciesAndEnableButton() {
-    if (bufferGeometryUtilsReady && lineTexture) {
-        spawnBtn.disabled = false;
-    }
-}
-
 function spawnCylinders() {
     if (cylinderGroup) {
         clearScene();
     }
     
-    if (!BufferGeometryUtils || !lineTexture) {
-        console.error("Assets not loaded yet.");
+    if (!BufferGeometryUtils) {
+        console.error("BufferGeometryUtils not loaded yet.");
         return;
     }
 
